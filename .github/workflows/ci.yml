@@ -1,0 +1,71 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Tests, performance guards, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Unit, integration and fuzz tests
+        run: npm test
+      - name: Performance guards
+        run: npm run test:perf
+      - name: Production build
+        run: npm run build -- --api https://api.example.com
+      - uses: actions/upload-artifact@v4
+        with:
+          name: phishguard-extension
+          path: dist/*.zip
+
+  e2e:
+    name: Real-browser tests (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # These tests were written without ever being run (no browser was available when they were authored), so expect
+    # to fix a few on first contact. Delete the next line once this job has passed on your repository.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: |
+            test-results/
+            playwright-report/
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    continue-on-error: true # informational; triage findings rather than blocking merges
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm audit --audit-level=high

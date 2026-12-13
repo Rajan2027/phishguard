@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PhishGuard test page</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; max-width: 680px; margin: 32px auto; padding: 0 16px; }
+  li { margin: 10px 0; }
+  small { color: #5f6670; display: block; }
+</style>
+</head>
+<body>
+<h1>PhishGuard test page</h1>
+<p>Host this page at any http(s) address with PhishGuard installed. Every link below points at a reserved
+example address (<code>.example</code> or <code>192.0.2.x</code>), never a real site, and none of them can be
+reached. Links PhishGuard flags get an outline; clicking a red one opens a warning first.</p>
+<ul>
+  <li><a href="https://paypa1.example/login" data-expect="high">paypa1.example/login</a>
+    <small>Expected: red. Looks like paypal.com with a “1” for the “l”.</small></li>
+  <li><a href="https://rnicrosoft.example/" data-expect="high">rnicrosoft.example</a>
+    <small>Expected: red. “rn” imitating “m” in microsoft.</small></li>
+  <li><a href="http://192.0.2.10/account/verify" data-expect="high">192.0.2.10/account/verify</a>
+    <small>Expected: red. Raw IP address, unencrypted, login-style path.</small></li>
+  <li><a href="https://www.google.com@evil.example/" data-expect="high">www.google.com@evil.example</a>
+    <small>Expected: red. The real destination is after the “@”.</small></li>
+  <li><a href="https://evil.example/signin" data-expect="medium">https://www.paypal.com/signin</a>
+    <small>Expected: outlined. The link text names one site, the link goes to another.</small></li>
+  <li><a href="https://paypal-support.example/" data-expect="medium">paypal-support.example</a>
+    <small>Expected: outlined. Contains a brand name but isn’t that brand.</small></li>
+  <li><a href="https://www.google.com/" data-expect="low">www.google.com</a>
+    <small>Expected: no outline (control).</small></li>
+  <li><a href="https://github.com/" data-expect="low">github.com</a>
+    <small>Expected: no outline (control).</small></li>
+  <li><a href="https://nam12.safelinks.protection.outlook.com/?url=https%3A%2F%2Fpaypa1.example%2Flogin" data-expect="high">Review your invoice</a>
+    <small>Expected: red. An Outlook “safe link” wrapper; PhishGuard judges where it leads, not the outlook.com wrapper.</small></li>
+  <li><a href="https://www.google.com/url?q=https%3A%2F%2Fpaypa1.example%2Flogin" data-expect="high">Open the shared document</a>
+    <small>Expected: red. A Google redirect hiding a lookalike destination.</small></li>
+  <li><a href="https://l.facebook.com/l.php?u=https%3A%2F%2Fpaypa1.example%2Flogin" data-expect="high">See the photo</a>
+    <small>Expected: red. A Facebook outbound-link wrapper.</small></li>
+  <li><a href="https://urldefense.proofpoint.com/v2/url?u=https-3A__paypa1.example_login" data-expect="high">Reset your password</a>
+    <small>Expected: red. A Proofpoint URL Defense wrapper.</small></li>
+  <li><a href="https://tracker.example.net/click?url=https%3A%2F%2Fpaypa1.example%2Flogin" data-expect="high">Unsubscribe</a>
+    <small>Expected: red. An open redirect on an otherwise harmless domain.</small></li>
+  <li><a href="https://nam12.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.google.com%2F" data-expect="low">https://www.google.com/</a>
+    <small>Expected: no outline (control). The wrapper leads to Google and the text says so.</small></li>
+  <li><a href="https://accounts.example.com/oauth?redirect_uri=https%3A%2F%2Fwww.google.com%2F" data-expect="low">Sign in with Example</a>
+    <small>Expected: no outline (control). A sign-in redirect to a harmless site is left alone.</small></li>
+  <li><a href="https://xn--pypal-4ve.example/" data-expect="high">Verify your account</a>
+    <small>Expected: red. The name is “p” + a Cyrillic “а” + “ypal”: it looks like paypal but isn’t Latin all the way through.</small></li>
+  <li><a href="https://xn--bcher-kva.example/" data-expect="low">Bücher</a>
+    <small>Expected: no outline (control). An honest international name, with an ordinary “ü”.</small></li>
+</ul>
+</body>
+</html>

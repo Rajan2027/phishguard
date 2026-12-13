@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in: PhishGuard</title>
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/ds.css">
+  <link rel="stylesheet" href="/portal-assets/portal.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container header-row">
+    <a class="brand" href="/" aria-label="PhishGuard home"><svg class="icon brand-mark" aria-hidden="true"><use href="/static/icons.svg#i-logo"/></svg><span>PhishGuard</span></a>
+    <nav class="main-nav" aria-label="Primary" style="display:flex"><a href="/">Back to the site</a></nav>
+  </div>
+</header>
+
+<main id="main" class="container auth-wrap">
+  <section class="auth-aside" aria-labelledby="aside-title">
+    <p class="eyebrow">Accounts</p>
+    <h1 id="aside-title">Sign in to PhishGuard</h1>
+    <p>Accounts are optional. The checker, the report form and the browser extension all work without one.</p>
+    <ul class="plain-list">
+      <li><strong>Individual accounts</strong> are for one person.</li>
+      <li><strong>Organization accounts</strong> are for a school or company. Team features are not available yet.</li>
+      <li>Passwords need at least 12 characters, with a letter and a number.</li>
+    </ul>
+  </section>
+
+  <section class="auth-panel" aria-label="Account access">
+    <div class="tabs" role="tablist" aria-label="Account type">
+      <button class="auth-tab active" id="tab-individual" type="button" role="tab" aria-selected="true" aria-controls="auth-panel" data-type="individual">
+        <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-user"/></svg>Individual
+      </button>
+      <button class="auth-tab" id="tab-organization" type="button" role="tab" aria-selected="false" aria-controls="auth-panel" data-type="organization" tabindex="-1">
+        <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-org"/></svg>Organization
+      </button>
+    </div>
+
+    <div class="auth-head">
+      <p class="eyebrow auth-mode-label" id="auth-mode">Individual account</p>
+      <h2 id="auth-title">Sign in</h2>
+      <p id="auth-subtitle">Sign in to your personal space.</p>
+    </div>
+
+    <div class="seg" role="group" aria-label="Sign in or create an account">
+      <button id="mode-login" class="selected" type="button" aria-pressed="true">Sign in</button>
+      <button id="mode-register" type="button" aria-pressed="false">Create account</button>
+    </div>
+
+    <div id="auth-panel" role="tabpanel" aria-labelledby="tab-individual">
+    <form id="auth-form" class="auth-form" novalidate>
+      <div class="field" id="name-field" hidden>
+        <label id="name-label" for="display-name">Your name</label>
+        <input id="display-name" autocomplete="name" maxlength="100">
+      </div>
+      <div class="field" id="org-field" hidden>
+        <label id="org-label" for="organization-name">Organization name</label>
+        <input id="organization-name" autocomplete="organization" maxlength="150">
+      </div>
+      <div class="field">
+        <label for="email">Email address</label>
+        <input id="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <p id="password-hint" class="hint" hidden>At least 12 characters, with a letter and a number.</p>
+      </div>
+      <button id="submit-button" class="btn btn-primary" type="submit">Sign in</button>
+      <p id="auth-status" class="auth-status" role="status" aria-live="polite"></p>
+    </form>
+    </div>
+    <p class="auth-legal">By continuing you agree to the <a href="/terms">terms</a> and acknowledge the <a href="/privacy">privacy policy</a>.</p>
+  </section>
+</main>
+<script src="/portal-assets/auth.js"></script>
+</body>
+</html>

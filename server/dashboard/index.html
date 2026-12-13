@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhishGuard admin console</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/ds.css">
+  <link rel="stylesheet" href="/dashboard-assets/dashboard.css">
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Console navigation">
+    <a class="brand" href="/dashboard"><svg class="icon brand-mark" aria-hidden="true"><use href="/static/icons.svg#i-logo"/></svg><span>PhishGuard</span></a>
+    <p class="sidebar-label">Admin console</p>
+    <nav class="nav" aria-label="Views">
+      <button class="nav-item active" type="button" data-view="overview"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-panel"/></svg><span>Overview</span></button>
+      <button class="nav-item" type="button" data-view="indicators"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-list"/></svg><span>Indicators</span><span class="nav-count" id="nav-indicator-count">0</span></button>
+      <button class="nav-item" type="button" data-view="feedback"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-flag"/></svg><span>Reports</span><span class="nav-count" id="nav-feedback-count">0</span></button>
+      <button class="nav-item" type="button" data-view="activity"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-pulse"/></svg><span>Activity</span></button>
+      <button class="nav-item" type="button" data-view="tools"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-sliders"/></svg><span>Tools</span></button>
+    </nav>
+    <div class="sidebar-foot">
+      <p class="status-line"><span class="dot" id="sidebar-dot" aria-hidden="true"></span><span id="sidebar-status">Checking service</span></p>
+      <p class="hint" id="sidebar-status-detail">Contacting the API</p>
+      <a class="sidebar-link" href="/">Public site</a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="btn btn-quiet btn-sm menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-menu"/></svg><span class="visually-hidden">Menu</span></button>
+      <p class="crumbs">Console <span aria-hidden="true">/</span> <span id="breadcrumb-current">Overview</span></p>
+      <div class="topbar-actions">
+        <p class="status-line"><span class="dot" id="api-pill-dot" aria-hidden="true"></span><span id="api-pill-text">Checking API</span></p>
+        <span class="hint" id="last-updated" role="status">Not updated yet</span>
+        <button class="btn btn-sm" id="refresh-button" type="button"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-refresh"/></svg>Refresh</button>
+        <button class="btn btn-sm" id="token-open" type="button"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-key"/></svg><span id="auth-label">Admin access</span></button>
+        <button class="btn btn-sm btn-primary" id="add-indicator-top" type="button"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-plus"/></svg>Add indicator</button>
+      </div>
+    </header>
+
+    <main id="content" class="content">
+      <div class="page-head">
+        <p class="eyebrow" id="view-eyebrow">Security operations</p>
+        <h1 id="view-title">Threat intelligence overview</h1>
+        <p class="lede" id="view-subtitle">Monitor your threat feed, review reports, and manage indicators.</p>
+      </div>
+
+      <div class="notice" id="auth-notice">
+        <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-key"/></svg>
+        <p><strong>Admin access is not connected.</strong> Counts, indicators and reports stay locked until you enter the admin token.</p>
+        <button class="btn btn-sm" id="notice-connect" type="button">Connect</button>
+      </div>
+
+      <!-- Overview -->
+      <section class="view active" id="view-overview" aria-label="Overview">
+        <dl class="summary" aria-label="Database summary">
+          <div><dt>Indicators</dt><dd id="metric-total">n/a</dd></div>
+          <div><dt>Active</dt><dd id="metric-active">n/a</dd></div>
+          <div><dt>Inactive or expired</dt><dd id="metric-inactive">n/a</dd></div>
+          <div><dt>Reports</dt><dd id="metric-feedback">n/a</dd></div>
+        </dl>
+
+        <div class="two-col">
+          <section aria-labelledby="health-title">
+            <h2 id="health-title" class="section-title">Service health</h2>
+            <div class="table-wrap">
+              <table class="data">
+                <tbody>
+                  <tr><th scope="row" class="row-head">API</th><td><span class="health-state" id="health-api">Checking</span></td></tr>
+                  <tr><th scope="row" class="row-head">Database</th><td><span class="health-state" id="health-db">Checking</span></td></tr>
+                  <tr><th scope="row" class="row-head">Threat feed</th><td><span class="health-state" id="health-feed">Checking</span></td></tr>
+                  <tr><th scope="row" class="row-head">Admin access</th><td><span class="health-state" id="health-admin">Not connected</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section aria-labelledby="feed-title">
+            <div class="section-row"><h2 id="feed-title" class="section-title">Extension feed</h2><button class="btn btn-sm" id="refresh-feed" type="button">Reload feed</button></div>
+            <div class="table-wrap">
+              <table class="data">
+                <tbody>
+                  <tr><th scope="row" class="row-head">Prefixes served</th><td class="mono" id="feed-prefix-count">n/a</td></tr>
+                  <tr><th scope="row" class="row-head">Size</th><td class="mono" id="feed-size">n/a</td></tr>
+                  <tr><th scope="row" class="row-head">ETag</th><td class="mono break" id="feed-etag">n/a</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+        <section aria-labelledby="recent-title">
+          <div class="section-row"><h2 id="recent-title" class="section-title">Latest indicators</h2><button class="btn btn-sm btn-quiet" type="button" data-go="indicators">View all</button></div>
+          <div class="table-wrap">
+            <table class="data">
+              <thead><tr><th scope="col">Domain</th><th scope="col">Category</th><th scope="col">Level</th><th scope="col">Status</th><th scope="col">First seen</th></tr></thead>
+              <tbody id="recent-indicators"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <!-- Indicators -->
+      <section class="view" id="view-indicators" aria-label="Indicators">
+        <div class="toolbar">
+          <div class="field grow"><label for="indicator-search" class="visually-hidden">Search indicators</label><input id="indicator-search" type="search" placeholder="Search domain, source or category" autocomplete="off"></div>
+          <div class="field"><label for="indicator-filter" class="visually-hidden">Filter by status</label><select id="indicator-filter"><option value="all">All statuses</option><option value="active">Active only</option></select></div>
+          <button class="btn btn-primary" id="add-indicator-button" type="button"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-plus"/></svg>Add indicator</button>
+        </div>
+        <p class="hint list-meta"><span id="indicator-total">0 records</span> <span aria-hidden="true">|</span> <span id="indicator-summary">Not loaded</span></p>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th scope="col">Domain</th><th scope="col">Source</th><th scope="col">Category</th><th scope="col">Level</th><th scope="col">Status</th><th scope="col">First seen</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody id="indicator-rows"></tbody>
+          </table>
+        </div>
+        <div class="pager"><button class="btn btn-sm" id="indicator-prev" type="button">Previous</button><span id="indicator-pagination" class="hint" role="status">0 of 0</span><button class="btn btn-sm" id="indicator-next" type="button">Next</button></div>
+      </section>
+
+      <!-- Reports -->
+      <section class="view" id="view-feedback" aria-label="Reports">
+        <div class="toolbar">
+          <div class="field grow"><label for="feedback-search" class="visually-hidden">Search reports</label><input id="feedback-search" type="search" placeholder="Search domain, type or details" autocomplete="off"></div>
+        </div>
+        <p class="hint list-meta"><span id="feedback-total">0 reports</span></p>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th scope="col">Domain</th><th scope="col">Type</th><th scope="col">Details</th><th scope="col">Received</th></tr></thead>
+            <tbody id="feedback-rows"></tbody>
+          </table>
+        </div>
+        <div class="pager"><button class="btn btn-sm" id="feedback-prev" type="button">Previous</button><span id="feedback-pagination" class="hint" role="status">0 of 0</span><button class="btn btn-sm" id="feedback-next" type="button">Next</button></div>
+      </section>
+
+      <!-- Activity -->
+      <section class="view" id="view-activity" aria-label="Activity">
+        <div class="two-col">
+          <section aria-labelledby="activity-summary-title">
+            <h2 id="activity-summary-title" class="section-title">Usage summary</h2>
+            <div class="table-wrap">
+              <table class="data">
+                <thead><tr><th scope="col">Event</th><th scope="col">Last 24 hours</th><th scope="col">Last 7 days</th></tr></thead>
+                <tbody id="activity-summary"></tbody>
+              </table>
+            </div>
+          </section>
+          <section aria-labelledby="activity-alerts-title">
+            <h2 id="activity-alerts-title" class="section-title">Alerts</h2>
+            <div class="table-wrap">
+              <table class="data">
+                <tbody>
+                  <tr><th scope="row" class="row-head">Status</th><td><span class="health-state" id="activity-alert-state">Checking</span></td></tr>
+                  <tr><th scope="row" class="row-head">Message rate</th><td id="activity-alert-rate">n/a</td></tr>
+                  <tr><th scope="row" class="row-head">Retention</th><td id="activity-retention">n/a</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="hint list-meta" id="activity-alert-note"></p>
+          </section>
+        </div>
+        <div class="toolbar">
+          <div class="field"><label for="activity-filter" class="visually-hidden">Filter by event</label><select id="activity-filter"><option value="">All events</option></select></div>
+          <span class="hint" id="activity-total">0 events</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th scope="col">When</th><th scope="col">Event</th><th scope="col">Detail</th></tr></thead>
+            <tbody id="activity-rows"></tbody>
+          </table>
+        </div>
+        <div class="pager"><button class="btn btn-sm" id="activity-prev" type="button">Previous</button><span id="activity-pagination" class="hint" role="status">0 of 0</span><button class="btn btn-sm" id="activity-next" type="button">Next</button></div>
+      </section>
+
+      <!-- Tools -->
+      <section class="view" id="view-tools" aria-label="Tools">
+        <section class="tool">
+          <div class="tool-text"><h2 class="section-title">Registration age</h2><p>Look up registration dates through the public RDAP service. Enter up to 20 domains.</p></div>
+          <div class="tool-form">
+            <div class="field"><label for="age-domains">Domains</label><textarea id="age-domains" class="mono" rows="4" placeholder="example.com&#10;example.org"></textarea><p class="hint">Separate with spaces, commas or new lines.</p></div>
+            <button class="btn btn-primary" id="age-check" type="button">Look up</button>
+            <div class="tool-results" id="age-results" role="status" aria-live="polite"></div>
+          </div>
+        </section>
+        <section class="tool">
+          <div class="tool-text"><h2 class="section-title">Prefix confirmation</h2><p>Check hash prefixes against active indicators, the way the extension does after a local match.</p></div>
+          <div class="tool-form">
+            <div class="field"><label for="prefix-input">Prefixes</label><textarea id="prefix-input" class="mono" rows="4" placeholder="a1b2c3d4"></textarea><p class="hint">Each prefix is 8 hexadecimal characters. Up to 100.</p></div>
+            <button class="btn btn-primary" id="prefix-check" type="button">Check prefixes</button>
+            <div class="tool-results" id="prefix-results" role="status" aria-live="polite"></div>
+          </div>
+        </section>
+        <section class="tool">
+          <div class="tool-text"><h2 class="section-title">Test report</h2><p>Submit a report through the public endpoint to confirm that reports are being received.</p></div>
+          <div class="tool-form">
+            <div class="field"><label for="report-domain">Domain</label><input id="report-domain" class="mono" placeholder="example.com"></div>
+            <div class="field"><label for="report-type">Type</label><select id="report-type"><option value="suspicious">Suspicious</option><option value="false_positive">False positive</option><option value="false_negative">False negative</option><option value="other">Other</option></select></div>
+            <div class="field"><label for="report-details">Details</label><textarea id="report-details" rows="3" maxlength="2000"></textarea></div>
+            <button class="btn btn-primary" id="submit-feedback" type="button">Submit test report</button>
+            <div class="tool-results" id="feedback-submit-result" role="status" aria-live="polite"></div>
+          </div>
+        </section>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Admin access -->
+<div class="modal-backdrop" id="auth-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+    <div class="modal-head"><h2 id="auth-title">Connect admin access</h2><button class="btn btn-quiet btn-sm" type="button" data-close="auth-modal" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-close"/></svg></button></div>
+    <form id="auth-form" class="modal-body" novalidate>
+      <p class="muted">Paste the admin token from the server configuration. It stays in this tab's memory and is cleared when you leave or reload.</p>
+      <div class="field"><label for="admin-token">Admin token</label><input id="admin-token" type="password" autocomplete="off" required></div>
+      <p class="form-error" id="auth-error" role="alert"></p>
+      <div class="modal-actions"><button class="btn" type="button" data-close="auth-modal">Cancel</button><button class="btn btn-primary" id="auth-submit" type="submit">Connect</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Add indicator -->
+<div class="modal-backdrop" id="indicator-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="indicator-modal-title">
+    <div class="modal-head"><h2 id="indicator-modal-title">Add threat indicator</h2><button class="btn btn-quiet btn-sm" type="button" data-close="indicator-modal" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-close"/></svg></button></div>
+    <form id="indicator-form" class="modal-body" novalidate>
+      <div class="field"><label for="new-domain">Domain</label><input id="new-domain" class="mono" required maxlength="253" placeholder="suspicious-example.com"></div>
+      <div class="field"><label for="new-source">Source</label><input id="new-source" required maxlength="100" value="manual-review"></div>
+      <div class="form-row">
+        <div class="field"><label for="new-level">Level</label><select id="new-level"><option value="block">Block</option><option value="warn">Warn</option><option value="info">Informational</option></select></div>
+        <div class="field"><label for="new-category">Category</label><select id="new-category"><option value="phishing">Phishing</option><option value="malware">Malware</option></select></div>
+      </div>
+      <div class="field"><label for="new-expiry">Expires <span class="hint">(optional)</span></label><input id="new-expiry" type="datetime-local"></div>
+      <p class="form-error" id="indicator-error" role="alert"></p>
+      <div class="modal-actions"><button class="btn" type="button" data-close="indicator-modal">Cancel</button><button class="btn btn-primary" id="indicator-submit" type="submit">Save indicator</button></div>
+    </form>
+  </div>
+</div>
+
+<!-- Confirm -->
+<div class="modal-backdrop" id="confirm-modal" hidden>
+  <div class="modal modal-small" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <div class="modal-head"><h2 id="confirm-title">Deactivate indicator</h2></div>
+    <div class="modal-body">
+      <p id="confirm-text"></p>
+      <div class="modal-actions"><button class="btn" type="button" id="confirm-cancel" data-close="confirm-modal">Cancel</button><button class="btn btn-danger" id="confirm-yes" type="button">Deactivate</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toast-region" role="status" aria-live="polite"></div>
+<script src="/dashboard-assets/dashboard.js"></script>
+</body>
+</html>

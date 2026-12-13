@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Privacy policy: PhishGuard</title>
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/ds.css">
+  <link rel="stylesheet" href="/portal-assets/portal.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header"><div class="container header-row">
+  <a class="brand" href="/"><svg class="icon brand-mark" aria-hidden="true"><use href="/static/icons.svg#i-logo"/></svg><span>PhishGuard</span></a>
+  <nav class="main-nav" aria-label="Primary" style="display:flex"><a href="/">Back to the site</a></nav>
+</div></header>
+
+<main id="main" class="container legal">
+  <p class="eyebrow">Legal</p>
+  <h1>Privacy policy</h1>
+  <p class="updated">This policy describes what the service and the browser extension actually do today. It makes no claim of compliance with any specific law. The operator should review it against the laws that apply to them.</p>
+
+  <h2>Who is responsible</h2>
+  <dl class="operator">
+    <dt>Operator</dt><dd>{{OPERATOR_NAME}}</dd>
+    <dt>Contact</dt><dd>{{OPERATOR_CONTACT}}</dd>
+  </dl>
+
+  <h2>The browser extension</h2>
+  <p>Links and pages are analysed inside your browser. Nothing from this analysis is sent anywhere. These features contact the service only if you turn them on:</p>
+  <ul>
+    <li><strong>Blocklist check.</strong> The extension downloads a list of short hash prefixes. If a site matches a prefix, the extension sends the matching prefixes (8 hexadecimal characters each) to the service to confirm. It does not send the address of the site you are visiting.</li>
+    <li><strong>Registration age.</strong> The extension sends the registrable domain of the current page and of up to 30 links on it. The service asks a public registration (RDAP) service for each domain's registration date and returns it. The extension keeps the result for the browser session.</li>
+    <li><strong>Report as safe.</strong> When you press the button on a blocked page, the extension sends that page's hostname so a person can review it.</li>
+  </ul>
+
+  <h2>The website</h2>
+  <ul>
+    <li><strong>Domain checker.</strong> The domain you type is sent to the service and compared with the list. If you tick the registration option, it is also sent to a public RDAP service.</li>
+    <li><strong>Report form.</strong> The service stores the domain, the report type, any details you write, and the time. It does not store your name, email address or IP address with the report. Do not put personal information in the details field.</li>
+    <li><strong>Usage events.</strong> The service records that something happened (a page was viewed, a domain was checked, a report was sent, an account was created or signed in, or an admin token was rejected), the page name or report type, and the time. It does not record IP addresses, browser details, cookies, the domain you check, your email address or what you write in a report, and an event cannot be linked to a person. Visits from known bots and crawlers are skipped on a best-effort basis. These events are shown to the operator in the admin console.</li>
+    <li><strong>Accounts.</strong> If you create an account, the service stores your email address, display name, organization name (organization accounts), a password hash (Argon2), and session records. Session tokens are stored as hashes. Your browser keeps a session cookie that is not readable by scripts.</li>
+  </ul>
+
+  <h2>Logs and rate limiting</h2>
+  <p>The service limits requests per IP address. These counters are held in memory and are not written to disk. The web server may write ordinary access logs that include IP addresses and request times; how long those are kept depends on how the operator runs the service.</p>
+
+  <h2>Third parties</h2>
+  <p>Registration lookups are answered by public RDAP registries through an RDAP service. A domain you ask about is visible to those services. The pages on this site load no third-party scripts, fonts or trackers.</p>
+  <p>If the operator has turned on usage alerts, a short text such as "2 page views, 1 report submitted" is sent to the messaging service the operator chose (for example Discord, Slack or ntfy). It contains counts and event names only, no personal data.</p>
+
+  <h2>Retention</h2>
+  <p>Usage events are deleted automatically after 90 days, unless the operator has chosen a different period, and the oldest are dropped if the table grows very large. Reports, accounts and indicators are kept until the operator deletes them, because there is no automatic deletion for them yet. To ask for your account or a report to be deleted, use the contact above. Reports contain only a hostname, so tell the operator which one.</p>
+
+  <h2>Your choices</h2>
+  <ul>
+    <li>Leave the optional extension features off to keep all analysis on your device.</li>
+    <li>Use the site without an account.</li>
+    <li>Ask the operator to delete your account data.</li>
+  </ul>
+
+  <h2>Changes</h2>
+  <p>If the service changes what it collects, this page will be updated first. See also the <a href="/terms">terms of use</a>.</p>
+</main>
+
+<footer class="site-footer"><div class="container footer-row"><p>PhishGuard</p><nav aria-label="Footer"><a href="/terms">Terms</a><a href="/privacy">Privacy</a></nav></div></footer>
+</body>
+</html>

@@ -1,0 +1,33 @@
+name: Nightly fuzz
+
+# Runs the fuzzers far longer than a normal push does, with a fresh random seed each night, so they keep
+# exploring new inputs. A failure prints the seed and a minimal counterexample: replay it with
+#   FUZZ_SEED=<seed> node tests/fuzz.test.js
+
+on:
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Iterations per property
+        default: '50000'
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Detector fuzz
+        run: FUZZ_RUNS=${{ inputs.runs || '50000' }} node tests/fuzz.test.js
+      - name: DOM fuzz
+        run: FUZZ_RUNS=3000 FUZZ_SEED=$RANDOM node tests/fuzz-dom.test.js

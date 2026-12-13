@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PhishGuard</title>
+<style>
+  :root { --ink:#10263f; --mute:#3a4d66; --line:#c5d3e1; --line-strong:#6f87a2; --bg:#e5edf5; --surface:#f9fbfd;
+          --brand:#1a5791; --high:#8e1d17; --high-bg:#f6e0de; --high-line:#a8231b;
+          --med:#6b4300; --med-bg:#f4e7c9; --med-line:#7a4e00; --ok:#245240; --ok-bg:#d9eae1; --ok-line:#2a6048; }
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#e6ecf3; --mute:#a4b1c2; --line:#2c3a4a; --line-strong:#415368; --bg:#141b24; --surface:#1b2430;
+            --brand:#9cc0e6; --high:#f0a29b; --high-bg:#3a2321; --high-line:#f0a29b;
+            --med:#e9c77a; --med-bg:#36301f; --med-line:#e9c77a; --ok:#9fd1b5; --ok-bg:#1f3028; --ok-line:#9fd1b5; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; width:340px; font:13px/1.45 system-ui, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:14px 16px 12px; background:var(--surface); border-bottom:1px solid var(--line-strong); }
+  header::before { display:block; margin:0 0 6px; font:600 10.5px/1 ui-monospace, Consolas, monospace; letter-spacing:.08em; text-transform:uppercase; }
+  header.low { background:var(--ok-bg); border-bottom-color:var(--ok-line); }
+  header.low::before { content:"Low risk"; color:var(--ok); }
+  header.medium { background:var(--med-bg); border-bottom-color:var(--med-line); }
+  header.medium::before { content:"Caution"; color:var(--med); }
+  header.high { background:var(--high-bg); border-bottom-color:var(--high-line); }
+  header.high::before { content:"High risk"; color:var(--high); }
+  h1 { margin:0 0 2px; font:600 18px/1.25 Georgia, "Times New Roman", serif; letter-spacing:-.01em; }
+  .host { color:var(--mute); word-break:break-all; font:12px/1.4 ui-monospace, Consolas, monospace; }
+  section { padding:12px 16px; border-top:1px solid var(--line); }
+  header + section { border-top:0; }
+  h2 { margin:0 0 6px; font-size:13px; font-weight:600; }
+  ul { margin:0; padding-left:18px; }
+  li { margin:3px 0; }
+  .link { margin-bottom:10px; }
+  .link .dest { word-break:break-all; font:600 12px/1.4 ui-monospace, Consolas, monospace; }
+  .link .why { color:var(--mute); }
+  button { font:inherit; padding:6px 12px; border:1px solid var(--line-strong); border-radius:3px;
+           background:var(--surface); color:var(--ink); cursor:pointer; }
+  button:hover { border-color:var(--ink); }
+  button:focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+  .note { color:var(--mute); margin-top:6px; }
+  label { display:flex; gap:8px; align-items:center; cursor:pointer; font-weight:500; }
+  input[type=checkbox] { accent-color:var(--brand); width:15px; height:15px; margin:0; }
+  label.second { margin-top:12px; }
+</style>
+</head>
+<body>
+  <header id="head"><h1 id="title">Checking…</h1><div class="host" id="host"></div></header>
+  <section id="reasons" hidden><h2>Why</h2><ul id="reasonList"></ul></section>
+  <section id="links" hidden><h2 id="linksTitle"></h2><div id="linkList"></div></section>
+  <section id="actions" hidden><button id="trust"></button><div class="note" id="note"></div></section>
+  <section id="settings">
+    <label><input type="checkbox" id="lookups"> Check sites against the PhishGuard blocklist</label>
+    <div class="note">Downloads a compact list of known-bad site fingerprints and checks sites in your browser. The server hears from you only if a site matches the list, and then only a short fingerprint. Off by default.</div>
+    <label class="second"><input type="checkbox" id="age"> Also check how new a domain is</label>
+    <div class="note">Sends domain names (like example.com) to the server, which asks a public registration database. Off by default.</div>
+    <label class="second"><input type="checkbox" id="block"> Block risky pages before they load</label>
+    <div class="note">Asks for Chrome’s “read your browsing history” permission so each page can be checked as you open it. Checks run in your browser; nothing is sent unless the options above are on.</div>
+  </section>
+  <script src="tldts.umd.min.js"></script>
+  <script src="detector.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

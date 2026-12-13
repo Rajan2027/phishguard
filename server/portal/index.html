@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PhishGuard: check a link before you trust it</title>
+  <meta name="description" content="PhishGuard checks domains against a phishing blocklist and explains the signals a browser extension uses to judge risky links.">
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/ds.css">
+  <link rel="stylesheet" href="/portal-assets/portal.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-row">
+    <a class="brand" href="/" aria-label="PhishGuard home">
+      <svg class="icon brand-mark" aria-hidden="true"><use href="/static/icons.svg#i-logo"/></svg>
+      <span>PhishGuard</span>
+    </a>
+    <button class="menu-button" id="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">
+      <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-menu"/></svg>
+      <span class="visually-hidden">Menu</span>
+    </button>
+    <nav id="main-nav" class="main-nav" aria-label="Primary">
+      <a href="#checker">Check a site</a>
+      <a href="#how">How links are judged</a>
+      <a href="#data">Your data</a>
+      <a href="#extension">Extension</a>
+      <a href="#report">Report a site</a>
+      <a class="btn btn-sm" href="/account">Sign in</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-copy">
+        <p class="eyebrow">Phishing protection for the browser</p>
+        <h1>Check a link before you trust it.</h1>
+        <p class="lede">PhishGuard looks for look-alike domains, risky addresses and sites on a phishing blocklist. The checker on this page uses the same blocklist as the browser extension.</p>
+        <p class="hero-note">A clean result means the site is not on the list. It does not mean the site is safe.</p>
+      </div>
+
+      <section class="checker" id="checker" aria-labelledby="checker-title">
+        <h2 id="checker-title">Check a domain</h2>
+        <form id="check-form" novalidate>
+          <div class="field">
+            <label for="domain-input">Website domain</label>
+            <div class="input-row">
+              <input id="domain-input" class="mono" name="domain" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="example.com" required>
+              <button id="check-button" class="btn btn-primary" type="submit">Check</button>
+            </div>
+          </div>
+          <label class="option" for="include-age">
+            <input id="include-age" type="checkbox">
+            <span>Also look up the registration date
+              <small>Sends the domain to a public registration (RDAP) service. Newly registered domains are a common phishing sign.</small>
+            </span>
+          </label>
+        </form>
+        <div id="check-result" class="result" role="status" aria-live="polite">
+          <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-site"/></svg>
+          <div><strong>No site checked yet</strong><p>Enter a domain to compare it with the active threat list.</p></div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="band" id="how" aria-labelledby="how-title">
+    <div class="container split">
+      <div class="split-intro">
+        <p class="eyebrow">Detection</p>
+        <h2 id="how-title">How links are judged</h2>
+        <p>The browser extension scores each link and page on its own device. These are the kinds of evidence it looks at, as implemented in its detection code.</p>
+        <p class="muted">Each signal adds to a score. A single weak signal rarely triggers a warning, and warnings are shown with the reasons that caused them.</p>
+      </div>
+      <dl class="ledger">
+        <div><dt>Address</dt><dd>Raw IP addresses instead of names, unusual ports, long chains of subdomains, many hyphens, shortened links, and top-level domains common in abuse.</dd></div>
+        <div><dt>Imitation</dt><dd>Look-alike characters, brand names placed inside unrelated domains, and names made entirely of letters from another alphabet.</dd></div>
+        <div><dt>Links</dt><dd>Link text that shows one site while the link goes to another, and tracking wrappers that hide the real destination.</dd></div>
+        <div><dt>Page</dt><dd>Password fields on unencrypted pages, pages that present themselves as a known brand on a different domain, and hidden frames from another site beside a password field.</dd></div>
+        <div><dt>Registration age</dt><dd>Domains registered in the last few weeks. Optional, because it requires a lookup.</dd></div>
+        <div><dt>Blocklist</dt><dd>Domains reported as phishing or malware by this service. Optional, and checked with partial hashes rather than the sites you visit.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="band band-sunken" id="data" aria-labelledby="data-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow">Privacy</p>
+        <h2 id="data-title">What leaves your browser</h2>
+        <p class="lede">Detection runs locally. Everything that talks to a server is a separate choice in the extension.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="data">
+          <caption class="visually-hidden">Extension features and what each one sends</caption>
+          <thead><tr><th scope="col">Feature</th><th scope="col">Default</th><th scope="col">What is sent</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" class="row-head">Local analysis</th><td><span class="badge badge-ok">On</span></td><td>Nothing. Links and pages are scored inside the browser.</td></tr>
+            <tr><th scope="row" class="row-head">Blocklist check</th><td><span class="badge">Off</span></td><td>The extension downloads a list of short hash prefixes. Only when a site matches a prefix does it send those prefixes (8 hexadecimal characters) to confirm. Hostnames are not sent.</td></tr>
+            <tr><th scope="row" class="row-head">Registration age</th><td><span class="badge">Off</span></td><td>The registrable domain of the current page and of up to 30 links on it. The service queries a public RDAP registry and returns the registration date.</td></tr>
+            <tr><th scope="row" class="row-head">Block before load</th><td><span class="badge">Off</span></td><td>Needs an extra browser permission that you grant from the popup. Nothing extra is sent.</td></tr>
+            <tr><th scope="row" class="row-head">Report as safe</th><td><span class="badge">On click</span></td><td>The one hostname shown on the blocked page, and only when you press the button.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fine">Full details are in the <a href="/privacy">privacy policy</a>.</p>
+    </div>
+  </section>
+
+  <section class="band" id="extension" aria-labelledby="ext-title">
+    <div class="container split">
+      <div class="split-intro">
+        <p class="eyebrow">Browser extension</p>
+        <h2 id="ext-title">Warnings where the link is</h2>
+        <p>The extension marks risky links on a page and asks for confirmation before you follow one. It can also stop a navigation before the page loads.</p>
+        <p class="status status-caution"><svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-alert"/></svg> Not available in a browser store yet</p>
+        <ol class="steps">
+          <li><span class="step-n">1</span><div><strong>Get the extension folder.</strong> It is the project folder that contains <code>manifest.json</code>, or a production build of it.</div></li>
+          <li><span class="step-n">2</span><div><strong>Open the extensions page.</strong> In Chrome, go to <code>chrome://extensions</code> and turn on Developer mode.</div></li>
+          <li><span class="step-n">3</span><div><strong>Load it.</strong> Choose Load unpacked and select the folder.</div></li>
+          <li><span class="step-n">4</span><div><strong>Choose your settings.</strong> Open the extension popup to turn on the blocklist, registration age or blocking before load.</div></li>
+        </ol>
+      </div>
+      <figure class="shot">
+        <img src="/portal-assets/warning-dialog.png" width="760" height="520" alt="The PhishGuard dialog titled This link looks risky, shown over an email. It names the destination host, lists three reasons the link was flagged, and offers Don't open it, focused by default, and Open anyway." loading="lazy">
+        <figcaption>The confirmation dialog for a risky link, rendered from the extension's own code. The safe choice is focused by default.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="band band-sunken" id="report" aria-labelledby="report-title">
+    <div class="container split">
+      <div class="split-intro">
+        <p class="eyebrow">Reports</p>
+        <h2 id="report-title">Report a site</h2>
+        <p>Tell us about a suspicious site, a safe site that was flagged, or a phishing site that was missed. A person reviews reports. Submitting one does not block or allow a domain by itself.</p>
+        <p class="muted">Accounts are optional. You can create an individual or organization account on the <a href="/account">sign in page</a>, but accounts do not unlock extra features yet.</p>
+      </div>
+      <form id="report-form" class="report-form" novalidate>
+        <div class="field">
+          <label for="report-domain">Domain</label>
+          <input id="report-domain" class="mono" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="example.com" required>
+        </div>
+        <div class="field">
+          <label for="report-type">What did you notice?</label>
+          <select id="report-type">
+            <option value="suspicious">Suspicious website</option>
+            <option value="false_positive">PhishGuard may have blocked a safe site</option>
+            <option value="false_negative">A phishing site may have been missed</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="report-details">Details <span class="hint">(optional)</span></label>
+          <textarea id="report-details" rows="4" maxlength="2000"></textarea>
+        </div>
+        <button id="report-button" class="btn btn-primary" type="submit">Send report</button>
+        <p id="report-status" class="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-row">
+    <p>&copy; <span id="year">2026</span> PhishGuard</p>
+    <nav aria-label="Footer">
+      <a href="/terms">Terms</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/docs">API documentation</a>
+      <a href="/dashboard">Admin console</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="/portal-assets/portal.js"></script>
+</body>
+</html>

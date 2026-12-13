@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your account: PhishGuard</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/static/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/ds.css">
+  <link rel="stylesheet" href="/portal-assets/portal.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container header-row">
+    <a class="brand" href="/" aria-label="PhishGuard home"><svg class="icon brand-mark" aria-hidden="true"><use href="/static/icons.svg#i-logo"/></svg><span>PhishGuard</span></a>
+    <nav class="main-nav" aria-label="Primary" style="display:flex"><a href="/">Back to the site</a></nav>
+  </div>
+</header>
+
+<main id="main" class="container workspace">
+  <p class="eyebrow">Your account</p>
+  <h1>Hello, <span id="user-name">there</span></h1>
+  <p class="lede" id="account-label">Loading your account details…</p>
+
+  <ul class="action-list">
+    <li>
+      <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-search"/></svg>
+      <div><strong>Check a domain</strong><p>Compare a site with the active threat list.</p></div>
+      <a class="btn btn-sm" href="/#checker">Open checker</a>
+    </li>
+    <li>
+      <svg class="icon" aria-hidden="true"><use href="/static/icons.svg#i-flag"/></svg>
+      <div><strong>Report a site</strong><p>Send a suspicious site, a false alarm or a missed phishing site for review.</p></div>
+      <a class="btn btn-sm" href="/#report">Report</a>
+    </li>
+  </ul>
+
+  <div class="workspace-foot">
+    <button id="logout" class="btn" type="button">Sign out</button>
+    <p id="workspace-status" class="form-status" role="status" aria-live="polite"></p>
+  </div>
+  <p class="hint" style="margin-top:1.5rem">Accounts do not unlock extra features yet. Reports and checks work the same whether or not you are signed in.</p>
+</main>
+<script src="/portal-assets/workspace.js"></script>
+</body>
+</html>
