@@ -27,7 +27,7 @@
     "jsdom": "^31.1.0"
   },
   "dependencies": {
-    "tldts": "^7.6.6"
+    "tldts": "^7.6.7"
   },
   "overrides": {
     "readdir-glob": {
