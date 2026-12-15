@@ -45,9 +45,18 @@ class InMemoryRateLimiter:
 
 limiter = InMemoryRateLimiter()
 
+def client_ip(request: Request) -> str:
+    """The caller's address. Behind trusted proxies, the X-Forwarded-For entry the nearest proxy added."""
+    count = config.TRUSTED_PROXY_COUNT
+    if count > 0:
+        parts = [part.strip() for part in request.headers.get("x-forwarded-for", "").split(",") if part.strip()]
+        if len(parts) >= count:
+            return parts[-count]
+    return request.client.host if request.client else "unknown"
+
+
 def client_key(request: Request, bucket: str) -> str:
-    host = request.client.host if request.client else "unknown"
-    return f"{bucket}:{host}"
+    return f"{bucket}:{client_ip(request)}"
 
 def limit_confirm(request: Request):
     limiter.check(client_key(request, "confirm"), config.CONFIRM_RATE_LIMIT, config.RATE_LIMIT_WINDOW_SECONDS)

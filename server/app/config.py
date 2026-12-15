@@ -15,6 +15,11 @@ _database_path = Path(os.getenv("PHISHGUARD_DATABASE_PATH", str(SERVER_DIR / "da
 DATABASE_PATH = _database_path if _database_path.is_absolute() else (SERVER_DIR / _database_path).resolve()
 CORS_ORIGINS = _csv("CORS_ORIGINS")
 ALLOWED_HOSTS = _csv("ALLOWED_HOSTS", "127.0.0.1,localhost,testserver")
+# Hosts that tell the app its own public name (Render, Fly.io) are allowed automatically.
+if os.getenv("RENDER_EXTERNAL_HOSTNAME"):
+    ALLOWED_HOSTS.append(os.environ["RENDER_EXTERNAL_HOSTNAME"].strip())
+if os.getenv("FLY_APP_NAME"):
+    ALLOWED_HOSTS.append(os.environ["FLY_APP_NAME"].strip() + ".fly.dev")
 CONFIRM_RATE_LIMIT = int(os.getenv("CONFIRM_RATE_LIMIT", "120"))
 FEEDBACK_RATE_LIMIT = int(os.getenv("FEEDBACK_RATE_LIMIT", "10"))
 RATE_LIMIT_WINDOW_SECONDS = int(os.getenv("RATE_LIMIT_WINDOW_SECONDS", "60"))
@@ -36,3 +41,7 @@ NOTIFY_MIN_INTERVAL_SECONDS = int(os.getenv("NOTIFY_MIN_INTERVAL_SECONDS", "60")
 NOTIFY_EVENTS = _csv("NOTIFY_EVENTS", "page_view,domain_check,report_submitted,account_created,sign_in,admin_token_rejected")
 ACTIVITY_RETENTION_DAYS = int(os.getenv("ACTIVITY_RETENTION_DAYS", "90"))
 ACTIVITY_MAX_ROWS = int(os.getenv("ACTIVITY_MAX_ROWS", "50000"))
+
+# Number of reverse proxies in front of the app that append to X-Forwarded-For (0 = none, use the connecting address).
+# Render and Fly.io use 1. Only the entry that many places from the RIGHT is trusted; anything the client put on the left is ignored.
+TRUSTED_PROXY_COUNT = int(os.getenv("TRUSTED_PROXY_COUNT", "0"))

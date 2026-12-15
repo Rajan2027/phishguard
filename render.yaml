@@ -1,0 +1,28 @@
+# Render Blueprint. Persistent storage needs a paid instance (Starter or above); a free instance would lose the database on every restart.
+services:
+  - type: web
+    name: phishguard
+    runtime: docker
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: ./server
+    plan: starter
+    healthCheckPath: /healthz
+    disk:
+      name: phishguard-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: PHISHGUARD_ADMIN_TOKEN
+        generateValue: true
+      - key: AUTH_COOKIE_SECURE
+        value: "true"
+      - key: TRUSTED_PROXY_COUNT
+        value: "1"
+      - key: ALLOWED_HOSTS
+        sync: false        # your own domain, if you add one; the onrender.com name is allowed automatically
+      - key: OPERATOR_NAME
+        sync: false
+      - key: OPERATOR_CONTACT
+        sync: false
+      - key: NOTIFY_WEBHOOK_URL
+        sync: false

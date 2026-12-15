@@ -67,6 +67,19 @@ app.add_middleware(
     max_age=600,
 )
 
+class HealthHostBypass:
+    """Platform health checks often arrive with an internal Host header. Let only /healthz and /readyz skip the host filter."""
+
+    def __init__(self, inner):
+        self.inner = inner
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope.get("path") in ("/healthz", "/readyz"):
+            scope = dict(scope)
+            scope["headers"] = [(k, v) for k, v in scope["headers"] if k != b"host"] + [(b"host", b"localhost")]
+        await self.inner(scope, receive, send)
+
+
 @app.middleware("http")
 async def security_headers(request: Request, call_next):
     response = await call_next(request)
@@ -75,6 +88,9 @@ async def security_headers(request: Request, call_next):
     response.headers.setdefault("Referrer-Policy", "no-referrer")
     response.headers.setdefault("Cache-Control", "no-store") if request.url.path.startswith("/admin/") else None
     return response
+
+
+app.add_middleware(HealthHostBypass)  # added last, so it runs first
 
 
 class AccountRegisterRequest(BaseModel):

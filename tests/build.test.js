@@ -39,5 +39,16 @@ const { build, normalizeApi } = require('../scripts/build');
   // the source tree itself is unchanged by building
   assert.ok(fs.readFileSync(path.join(__dirname, '..', 'background.js'), 'utf8').includes("http://localhost:3000"));
 
+  // The extension ships its own copy of tldts. It must stay byte-identical to the installed package so that
+  // the tests and the shipped extension use the same version. After a tldts update, run:
+  //   Copy-Item node_modules\tldts\dist\index.umd.min.js tldts.umd.min.js   (PowerShell)
+  //   cp node_modules/tldts/dist/index.umd.min.js tldts.umd.min.js                (macOS, Linux)
+  const root = path.join(__dirname, '..');
+  const shipped = fs.readFileSync(path.join(root, 'tldts.umd.min.js'));
+  const installed = fs.readFileSync(path.join(root, 'node_modules', 'tldts', 'dist', 'index.umd.min.js'));
+  assert.ok(shipped.equals(installed),
+    'tldts.umd.min.js differs from node_modules/tldts/dist/index.umd.min.js (installed tldts ' +
+    require('tldts/package.json').version + '). Copy the installed build over the bundled file.');
+
   console.log('all build tests passed');
 })().catch(e => { console.error(e); process.exit(1); });
