@@ -1,5 +1,7 @@
 import asyncio
 import hashlib
+import threading
+import time
 import logging
 import struct
 from contextlib import asynccontextmanager
@@ -17,7 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from app import config
 from app.database import get_connection, get_database_stats, initialize_database
 from app.indicators import add_indicator, generate_hash, normalize_hostname
-from app.security import limit_age, limit_check, limit_confirm, limit_feedback, limit_auth, verify_admin
+from app.security import limiter, client_key, limit_age, limit_check, limit_confirm, limit_feedback, limit_auth, verify_admin
 from app.rdap import lookup_registration_timestamps
 from app import activity, auth
 
@@ -67,6 +69,15 @@ app.add_middleware(
     max_age=600,
 )
 
+PAGE_CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; "
+            "connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+# The interactive API docs load Swagger UI from a CDN and need inline bootstrap code, so only those pages get a looser policy.
+DOCS_PATHS = {"/docs", "/redoc", "/docs/oauth2-redirect"}
+DOCS_CSP = ("default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "
+            "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: https://fastapi.tiangolo.com; "
+            "connect-src 'self'; frame-ancestors 'none'")
+
+
 class HealthHostBypass:
     """Platform health checks often arrive with an internal Host header. Let only /healthz and /readyz skip the host filter."""
 
@@ -86,6 +97,11 @@ async def security_headers(request: Request, call_next):
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "DENY")
     response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()")
+    docs = request.url.path in DOCS_PATHS
+    response.headers.setdefault("Content-Security-Policy", DOCS_CSP if docs else PAGE_CSP)
+    if config.AUTH_COOKIE_SECURE:  # production flag: browsers only honour this over HTTPS and ignore it on plain HTTP
+        response.headers.setdefault("Strict-Transport-Security", "max-age=15552000")
     response.headers.setdefault("Cache-Control", "no-store") if request.url.path.startswith("/admin/") else None
     return response
 
@@ -319,7 +335,9 @@ def create_indicator(payload: IndicatorRequest):
             ).fetchone()[0]
         if count >= config.MAX_ACTIVE_INDICATORS:
             raise HTTPException(status_code=409, detail="Active indicator capacity reached")
-        return add_indicator(payload.domain, payload.source, payload.expires_at, payload.level, payload.category)
+        result = add_indicator(payload.domain, payload.source, payload.expires_at, payload.level, payload.category)
+        invalidate_feed()
+        return result
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     except HTTPException:
@@ -364,21 +382,36 @@ def deactivate_indicator(domain: str):
             updated = cursor.rowcount
         if updated == 0:
             raise HTTPException(status_code=404, detail="Active indicator not found")
+        invalidate_feed()
         return {"domain": hostname, "status": "deactivated"}
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
-@app.get("/v3/prefixes")
-def get_prefixes(request: Request):
-    hashes = active_hashes()
-    prefixes = sorted({int(value["sha256"][:8], 16) for value in hashes})
+_feed_cache: dict = {"at": 0.0, "body": b"", "etag": "", "count": 0}
+_feed_lock = threading.Lock()
+
+
+def invalidate_feed() -> None:
+    with _feed_lock:
+        _feed_cache["at"] = 0.0
+
+
+def _current_feed():
+    with _feed_lock:
+        if _feed_cache["at"] and time.monotonic() - _feed_cache["at"] < config.FEED_CACHE_SECONDS:
+            return _feed_cache["body"], _feed_cache["etag"], _feed_cache["count"]
+    prefixes = sorted({int(value["sha256"][:8], 16) for value in active_hashes()})
     body = b"".join(struct.pack(">I", prefix) for prefix in prefixes)
     etag = '"' + hashlib.sha256(body).hexdigest() + '"'
-    headers = {
-        "ETag": etag,
-        "X-Prefix-Count": str(len(prefixes)),
-        "Cache-Control": "no-cache",
-    }
+    with _feed_lock:
+        _feed_cache.update(at=time.monotonic(), body=body, etag=etag, count=len(prefixes))
+    return body, etag, len(prefixes)
+
+
+@app.get("/v3/prefixes")
+def get_prefixes(request: Request):
+    body, etag, count = _current_feed()
+    headers = {"ETag": etag, "X-Prefix-Count": str(count), "Cache-Control": "no-cache"}
     if request.headers.get("if-none-match") == etag:
         return Response(status_code=304, headers=headers)
     return Response(content=body, media_type="application/octet-stream", headers=headers)
@@ -418,8 +451,10 @@ def public_domain_check(payload: PublicCheckRequest):
     return {"domain": payload.domain, "verdict": "not_listed", "listed": False, "level": "unknown", "category": None, "message": "No exact match was found in the current PhishGuard threat database. This does not guarantee that the website is safe."}
 
 @app.post("/v1/age", dependencies=[Depends(limit_age)])
-async def domain_age(payload: AgeRequest):
+async def domain_age(payload: AgeRequest, request: Request):
     """Return RDAP registration timestamps in milliseconds; this is opt-in and externally observable."""
+    # Each domain is an upstream lookup, so the budget is counted in domains and not only in requests.
+    limiter.check(client_key(request, "age-domains"), config.AGE_DOMAIN_LIMIT, config.RATE_LIMIT_WINDOW_SECONDS, cost=len(payload.domains))
     return {"ages": await lookup_registration_timestamps(payload.domains)}
 
 @app.post("/v1/feedback", status_code=202, dependencies=[Depends(limit_feedback)])
@@ -486,3 +521,16 @@ def list_activity(
             "retention_days": config.ACTIVITY_RETENTION_DAYS,
         },
     }
+
+
+def _public_openapi():
+    if app.openapi_schema:
+        return app.openapi_schema
+    from fastapi.openapi.utils import get_openapi
+    schema = get_openapi(title=app.title, version=app.version, description=app.description, routes=app.routes)
+    schema["paths"] = {path: spec for path, spec in schema["paths"].items() if not path.startswith("/admin/")}
+    app.openapi_schema = schema
+    return schema
+
+
+app.openapi = _public_openapi  # the admin API is not advertised to the public

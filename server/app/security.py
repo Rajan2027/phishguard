@@ -25,20 +25,20 @@ class InMemoryRateLimiter:
         self._events = defaultdict(deque)
         self._lock = threading.Lock()
 
-    def check(self, key: str, limit: int, window: int):
+    def check(self, key: str, limit: int, window: int, cost: int = 1):
         now = time.monotonic()
         with self._lock:
             events = self._events[key]
             while events and events[0] <= now - window:
                 events.popleft()
-            if len(events) >= limit:
-                retry = max(1, int(window - (now - events[0])))
+            if len(events) + cost > limit:
+                retry = max(1, int(window - (now - events[0]))) if events else window
                 raise HTTPException(
                     status_code=429,
                     detail="Rate limit exceeded",
                     headers={"Retry-After": str(retry)},
                 )
-            events.append(now)
+            events.extend([now] * cost)
             if len(self._events) > 10000:
                 for k in [k for k, v in self._events.items() if not v or v[-1] <= now - window]:
                     del self._events[k]

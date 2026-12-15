@@ -45,3 +45,9 @@ ACTIVITY_MAX_ROWS = int(os.getenv("ACTIVITY_MAX_ROWS", "50000"))
 # Number of reverse proxies in front of the app that append to X-Forwarded-For (0 = none, use the connecting address).
 # Render and Fly.io use 1. Only the entry that many places from the RIGHT is trusted; anything the client put on the left is ignored.
 TRUSTED_PROXY_COUNT = int(os.getenv("TRUSTED_PROXY_COUNT", "0"))
+
+# /v1/age: domains looked up per client per window (the request limit above still applies), and parallel upstream lookups.
+AGE_DOMAIN_LIMIT = int(os.getenv("AGE_DOMAIN_LIMIT", "60"))
+AGE_CONCURRENCY = int(os.getenv("AGE_CONCURRENCY", "5"))
+# The extension feed is rebuilt at most this often, and straight away after an indicator is added or deactivated.
+FEED_CACHE_SECONDS = int(os.getenv("FEED_CACHE_SECONDS", "30"))

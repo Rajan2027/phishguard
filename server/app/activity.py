@@ -138,6 +138,8 @@ async def background_loop() -> None:
             if time.monotonic() - last_prune > 3600:
                 last_prune = time.monotonic()
                 prune()
+                from app import auth
+                auth.purge_expired_sessions()
         except asyncio.CancelledError:
             raise
         except Exception:  # noqa: BLE001

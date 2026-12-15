@@ -151,3 +151,8 @@ def revoke_session(request: Request, account_type: str):
         digest = hashlib.sha256(raw.encode()).hexdigest()
         with get_connection() as conn:
             conn.execute("DELETE FROM auth_sessions WHERE token_hash = ? AND account_type = ?", (digest, account_type))
+
+
+def purge_expired_sessions() -> int:
+    with get_connection() as conn:
+        return conn.execute("DELETE FROM auth_sessions WHERE expires_at < ?", (datetime.now(timezone.utc).isoformat(),)).rowcount
